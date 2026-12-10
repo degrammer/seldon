@@ -2,17 +2,19 @@
 # Run a seldon judge end-to-end and validate its JSON against seldon.schema.json.
 #
 # Usage:
-#   bash scripts/validate.sh [--judge auto|anthropic|openai|codex] \
+#   bash scripts/validate.sh [--judge auto|anthropic|openai|codex|grok] \
 #                            [--focus balanced|architecture|evaluation|product|operations|safety] \
 #                            <plan-file> [supporting-file ...]
 #
 # Examples:
 #   bash scripts/validate.sh examples/demo_plan.md
 #   bash scripts/validate.sh --judge codex examples/demo_plan.md
+#   bash scripts/validate.sh --judge grok examples/demo_plan.md
 #   bash scripts/validate.sh --judge openai --focus safety plan.md docs/api.md
 #
 # Requires:
-#   - The runner's own prerequisites (API key, or `codex` CLI / Codex companion plugin).
+#   - The runner's own prerequisites (API key, `codex` CLI / Codex companion plugin,
+#     or a signed-in `grok` CLI / Grok Build plugin).
 #   - python3 with the `jsonschema` package (see ../requirements.txt).
 #     The script will look for `.venv/bin/python` inside the skill root first,
 #     then fall back to the `python3` on PATH.
@@ -48,14 +50,15 @@ schema="$skill_dir/seldon.schema.json"
 # when API judges are available.
 candidates=()
 if [[ "$judge" == "auto" ]]; then
-  # codex.sh --probe applies the runner's own backend-compatibility rules.
+  # <runner>.sh --probe applies the runner's own backend-compatibility rules.
   bash "$script_dir/codex.sh" --probe >/dev/null 2>&1 && candidates+=(codex)
+  bash "$script_dir/grok.sh"  --probe >/dev/null 2>&1 && candidates+=(grok)
   [[ -n "${ANTHROPIC_API_KEY:-}" ]] && candidates+=(anthropic)
   [[ -n "${OPENAI_API_KEY:-}"    ]] && candidates+=(openai)
-  [[ ${#candidates[@]} -gt 0 ]] || { echo "No judge available (need a usable codex CLI, ANTHROPIC_API_KEY, or OPENAI_API_KEY)" >&2; exit 1; }
+  [[ ${#candidates[@]} -gt 0 ]] || { echo "No judge available (need a usable codex CLI, a signed-in grok CLI, ANTHROPIC_API_KEY, or OPENAI_API_KEY)" >&2; exit 1; }
 else
   case "$judge" in
-    anthropic|openai|codex) candidates=("$judge") ;;
+    anthropic|openai|codex|grok) candidates=("$judge") ;;
     *) echo "Unknown judge: $judge" >&2; exit 1 ;;
   esac
 fi
@@ -139,6 +142,9 @@ for candidate in "${candidates[@]}"; do
     # winning candidate's summary reaches stdout; failed validations go to stderr so
     # stdout stays machine-readable (summary line + raw JSON) in the fallback path.
     if summary="$(validate_verdict "$candidate" "$out_file")"; then
+      # Keep the runner's diagnostics (backend, warnings) visible on stderr; stdout
+      # stays machine-readable: summary line + raw JSON.
+      cat "$err_file" >&2
       printf '%s\n' "$summary"; judge="$candidate"; break
     fi
     printf '%s\n' "$summary" >&2

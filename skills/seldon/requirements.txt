@@ -1,6 +1,6 @@
 # Optional dependencies for validating runner output against seldon.schema.json.
 # The runners in scripts/ themselves rely only on the Python standard library
-# (the `json` module) plus `bash`, `curl`, `git`, and the `codex` CLI.
+# (the `json` module) plus `bash`, `curl`, `git`, and the `codex` / `grok` CLIs.
 #
 # Install in a virtualenv to avoid PEP 668 system-Python conflicts:
 #   python3 -m venv .venv

@@ -18,19 +18,19 @@
 
 Feed Seldon a plan, spec, or proposal. It reads the document, inspects your workspace for evidence, and returns a verdict — **approve**, **approve_with_changes**, or **request_major_revision** — with a confidence score (0–1) and concrete findings tagged by severity and file references.
 
-Works out of the box as an inline skill in **Claude Code, OpenAI Codex, Cursor, and GitHub Copilot CLI** — packaged as an [Agent Plugins 1.0](https://agent-plugins.org/) plugin plus native manifests for each host. Plug in [Codex](#codex), [OpenAI](#openai-api), or [Anthropic](#anthropic-api) as an external judge for true model independence — or run all three and compare verdicts side by side.
+Works out of the box as an inline skill in **Claude Code, OpenAI Codex, Cursor, and GitHub Copilot CLI** — packaged as an [Agent Plugins 1.0](https://agent-plugins.org/) plugin plus native manifests for each host. Plug in [Codex](#codex), [Grok](#grok), [OpenAI](#openai-api), or [Anthropic](#anthropic-api) as an external judge for true model independence — or run all four and compare verdicts side by side.
 
 ## Skill
 
-This plugin ships one skill: **Seldon**, with three pluggable judges.
+This plugin ships one skill: **Seldon**, with four pluggable judges (Anthropic, OpenAI, Codex, Grok) and an inline fallback.
 
 ### Seldon (The Reviewer)
 
 *Independent plan/spec reviewer with workspace verification.*
 
-- **Multi-judge LLM-as-a-Judge**: Plug in Anthropic (Claude), OpenAI (GPT), or Codex (via the [Codex plugin](https://github.com/openai/codex-plugin-cc)) — or fall back to inline review using the current agent.
+- **Multi-judge LLM-as-a-Judge**: Plug in Anthropic (Claude), OpenAI (GPT), Codex (via the [Codex plugin](https://github.com/openai/codex-plugin-cc)), or Grok (via the [Grok Build plugin](https://github.com/xai-org/grok-build-plugin-cc)) — or fall back to inline review using the current agent.
 - **Structured Verdicts**: Every response conforms to a strict JSON Schema (`approve`, `approve_with_changes`, `request_major_revision` + confidence + findings).
-- **Workspace Verification**: The inline reviewer and codex judge can traverse your codebase to verify claims; the API runners get every file you pass as arguments.
+- **Workspace Verification**: The inline reviewer and the codex and grok judges can traverse your codebase to verify claims; the API runners get every file you pass as arguments.
 - **Focus Modes**: Six pre-baked weighting profiles — `balanced`, `architecture`, `evaluation`, `product`, `operations`, `safety`.
 - **Severity-Tagged Findings**: Each finding lists severity (`critical`/`high`/`medium`/`low`), why it matters, evidence from the workspace, and `path:line` references.
 - **Confidence Score**: A numeric 0–1 score from the judge, rendered as a 20-segment visual bar with semantic color labels.
@@ -45,6 +45,7 @@ This plugin ships one skill: **Seldon**, with three pluggable judges.
 - One supported host: **Claude Code**, **OpenAI Codex**, **Cursor**, or **GitHub Copilot CLI** — no API keys required for the inline reviewer
 - **Optional, per external judge:**
   - `codex` → the [`codex` CLI](https://github.com/openai/codex) on PATH (`npm i -g @openai/codex`), or in Claude Code the [Codex plugin](https://github.com/openai/codex-plugin-cc) (`/codex:setup`)
+  - `grok` → the [`grok` CLI](https://www.npmjs.com/package/@xai-official/grok) on PATH (`npm i -g @xai-official/grok`, then `grok login` or export `XAI_API_KEY`)
   - `anthropic` → export `ANTHROPIC_API_KEY`
   - `openai` → export `OPENAI_API_KEY`
 - **For schema validation tooling** (optional): `python3` with `jsonschema` (see [Testing](#testing))
@@ -125,8 +126,8 @@ second opinion on RFC-042
 
 1. Seldon reads your plan file (and any supporting files you pass)
 2. Resolves the judge:
-   - **`auto`** (default) — probes for codex → `ANTHROPIC_API_KEY` → `OPENAI_API_KEY` → falls back to **inline**
-   - **explicit** — say *"judge with codex"* / *"use the openai judge"* / *"use anthropic"*
+   - **`auto`** (default) — probes for codex → grok → `ANTHROPIC_API_KEY` → `OPENAI_API_KEY` → falls back to **inline**
+   - **explicit** — say *"judge with codex"* / *"judge with grok"* / *"use the openai judge"* / *"use anthropic"*
 3. Inspects the workspace to verify claims — file paths, APIs, dependencies, config, schema
 4. Evaluates against a rubric: repo fit, correctness, sequencing, evaluation, safety
 5. Returns a structured verdict with a visual confidence bar:
@@ -146,7 +147,10 @@ second opinion on RFC-042
 **"Get a second opinion from codex on docs/plan.md"**
 > Routes to `scripts/codex.sh` via the Codex plugin companion.
 
-**"Run all three judges and compare"**
+**"Get a second opinion from grok on docs/plan.md"**
+> Routes to `scripts/grok.sh` via the `grok` CLI.
+
+**"Run all four judges and compare"**
 > Invokes each runner in turn and renders a side-by-side comparison of verdicts and confidence scores.
 
 ### Example output
@@ -197,13 +201,14 @@ Focus modes weight the review toward specific concerns. Default is `balanced`.
 
 ## External Judges
 
-By default, Seldon runs **inline** — the current agent performs the review using the workspace. To get a model-independent second opinion, plug in one of three external judges. The skill auto-detects which is available.
+By default, Seldon runs **inline** — the current agent performs the review using the workspace. To get a model-independent second opinion, plug in one of four external judges. The skill auto-detects which is available.
 
 ### Judge Comparison
 
 | Runner | LLM | Workspace access | Required setup |
 |--------|-----|------------------|----------------|
 | `scripts/codex.sh` | Codex default model (e.g. gpt-5.5) | ✅ Read-only sandbox | `codex` CLI on PATH, **or** in Claude Code the [Codex plugin](https://github.com/openai/codex-plugin-cc) (`/codex:setup`) |
+| `scripts/grok.sh` | Grok default model (e.g. grok-4.6) | ✅ Read-only `explore` agent | signed-in `grok` CLI on PATH (`npm i -g @xai-official/grok`, `grok login`) |
 | `scripts/anthropic.sh` | claude-sonnet-4-6 (default) | ❌ Sees only files passed as args | `export ANTHROPIC_API_KEY=…` |
 | `scripts/openai.sh` | gpt-4o (default) | ❌ Sees only files passed as args | `export OPENAI_API_KEY=…` |
 
@@ -221,6 +226,31 @@ Either way the runner validates the verdict against `seldon.schema.json` before 
 | `JUDGE_MODEL` | Codex default | Codex model |
 | `JUDGE_REASONING` | `xhigh` | Reasoning effort |
 | `SELDON_CODEX_BACKEND` | auto | Force `cli` or `companion` |
+
+### Grok
+
+Runs a read-only [Grok Build](https://docs.x.ai/build/overview) agent rooted at your git workspace, so it can read other files to verify claims. Two backends:
+
+- **`cli`** (default, works in every host) — used only if the `grok` on PATH (or at `$GROK_BINARY`) advertises every flag the runner needs **and** is signed in (`grok login`, or `XAI_API_KEY` set).
+  - **Read-only agent:** the `explore` agent limited to `read_file`, `list_dir` and `grep` (no shell, no edits, no X search or media generation, no MCP servers) inside Grok's `read-only` sandbox, with web tools, subagents and cross-session memory off.
+  - **Two phases:** first `grok --prompt-file … --agent explore --tools read_file,list_dir,grep --always-approve --sandbox read-only --disable-web-search --no-memory --no-subagents --output-format json` investigates; then `grok -r <that session> … --json-schema <schema>` returns the verdict. On grok 1.0.106 a run under `--json-schema` almost never calls a tool (1 of 12 live runs did), and those single-turn answers cited files that do not exist; without the schema the same review read the workspace in 3 of 3 runs.
+  - **Tool use is required:** an investigation that never calls a tool (`num_turns` of 1, or no usable count) is rejected and retried (`SELDON_GROK_RETRIES`, default 1); `SELDON_GROK_REQUIRE_TOOLS=0` accepts it with a warning instead.
+  - **Bounded and cleaned up:** each phase is limited by `SELDON_GROK_TIMEOUT` (default 900 s) and each preflight command (`grok --help`, `grok models`, `grok --version`) by `SELDON_GROK_PROBE_TIMEOUT` (default 30 s). Every `grok`/`node` process runs in its own process group; when it ends, times out or the runner is interrupted, anything left gets SIGTERM, then SIGKILL 5 s later.
+- **`bridge`** — `grok-bridge.mjs run --json` from the Grok Build plugin for Claude Code (never passed `--write`). The bridge is **opt-in only** (`SELDON_GROK_BACKEND=bridge`) and never auto-selected: it runs Grok's default agent with auto-approved shell and web tools, cannot be limited to the `explore` agent, passes the prompt as a command-line argument and does not constrain the output shape — do not use it on plans you do not trust.
+
+Only the run's final response may supply the verdict. The CLI must print one successful JSON result object (`type: result`, not `is_error`). By default the verdict must be the `structured_output` of the second phase — a missing or null one fails, and the response text is never consulted. With `SELDON_GROK_JSON_SCHEMA=0` (and for the bridge's `rawOutput`) the verdict is what the response text ends with: the whole text, a closing fenced block, or a trailing JSON object, with nothing after it. Error results, non-finite numbers (`NaN`, `Infinity`) and objects quoted in other fields, earlier lines or earlier fences are rejected. The verdict is then validated against `seldon.schema.json`.
+
+| Environment Variable | Default | Description |
+|---------------------|---------|-------------|
+| `JUDGE_MODEL` | Grok default | Grok model (see `grok models`) |
+| `JUDGE_REASONING` | Grok default | Reasoning effort: `low`, `medium` or `high` (`xhigh` is mapped to `high`) |
+| `SELDON_GROK_BACKEND` | `cli` | Set to `bridge` to opt in to the plugin bridge |
+| `SELDON_GROK_JSON_SCHEMA` | `1` | Set to `0` to drop `--json-schema` (CLI backend) and take the verdict from the end of the response text |
+| `SELDON_GROK_TIMEOUT` | `900` | Seconds allowed for each review phase |
+| `SELDON_GROK_PROBE_TIMEOUT` | `30` | Seconds allowed for each preflight command |
+| `SELDON_GROK_RETRIES` | `1` | Retries when Grok answers without reading the workspace |
+| `SELDON_GROK_REQUIRE_TOOLS` | `1` | Set to `0` to accept an answer given without any tool call (warns) |
+| `GROK_BINARY` | `grok` | Path to the `grok` executable |
 
 ### OpenAI API
 
@@ -309,7 +339,8 @@ seldon/
         │   ├── demo_plan.md       # Short runnable plan for smoke tests
         │   └── sample_verdict.json # Schema-conforming verdict fixture
         └── scripts/
-            ├── codex.sh           # Judge runner: Codex plugin companion
+            ├── codex.sh           # Judge runner: Codex CLI / plugin companion
+            ├── grok.sh            # Judge runner: Grok Build CLI (opt-in plugin bridge)
             ├── anthropic.sh       # Judge runner: Anthropic Messages API
             ├── openai.sh          # Judge runner: OpenAI Chat Completions
             └── validate.sh        # E2E harness: run a judge + validate JSON
@@ -331,11 +362,15 @@ skills/seldon/.venv/bin/pip install -r skills/seldon/requirements.txt   # Window
 # Fails closed if a validator cannot run; add --allow-skips for local convenience.
 bash scripts/check-manifests.sh
 
-# Auto-detect: codex → ANTHROPIC_API_KEY → OPENAI_API_KEY
+# Offline tests for the Grok runner (fake grok binary; no network or credentials)
+bash scripts/test-grok-runner.sh
+
+# Auto-detect: codex → grok → ANTHROPIC_API_KEY → OPENAI_API_KEY
 bash skills/seldon/scripts/validate.sh skills/seldon/examples/demo_plan.md
 
 # Force a specific judge
 bash skills/seldon/scripts/validate.sh --judge codex     skills/seldon/examples/demo_plan.md
+bash skills/seldon/scripts/validate.sh --judge grok      skills/seldon/examples/demo_plan.md
 bash skills/seldon/scripts/validate.sh --judge anthropic skills/seldon/examples/demo_plan.md
 bash skills/seldon/scripts/validate.sh --judge openai    skills/seldon/examples/demo_plan.md
 ```
