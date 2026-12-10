@@ -365,6 +365,9 @@ bash scripts/check-manifests.sh
 # Offline tests for the Grok runner (fake grok binary; no network or credentials)
 bash scripts/test-grok-runner.sh
 
+# Skill evals (claude plugin eval; runs Claude, about $2.50 for the suite with the baseline arm)
+claude plugin eval . --scaffold --allow-tools Bash
+
 # Auto-detect: codex → grok → ANTHROPIC_API_KEY → OPENAI_API_KEY
 bash skills/seldon/scripts/validate.sh skills/seldon/examples/demo_plan.md
 

@@ -5,3 +5,4 @@ judge-runner.sh
 dist/
 *.zip
 .DS_Store
+evals/results/

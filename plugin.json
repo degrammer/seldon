@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "seldon",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Independent plan/spec reviewer for AI coding agents. Reads a plan, verifies claims against the workspace, and returns a structured verdict — approve, approve_with_changes, or request_major_revision — with confidence score and findings. Supports multiple LLM judges (Anthropic, OpenAI, Codex, Grok) for true model independence.",
   "author": {
     "name": "Proyecto 26",

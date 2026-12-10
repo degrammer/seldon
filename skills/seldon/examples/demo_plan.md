@@ -1,9 +1,9 @@
 # Plan: Add a `/seldon` smoke-test harness
 
 ## Goal
-Verify each of the three judge runners (`scripts/anthropic.sh`,
-`scripts/openai.sh`, `scripts/codex.sh`) returns verdict JSON that
-conforms to `seldon.schema.json`.
+Verify each of the four judge runners (`scripts/anthropic.sh`,
+`scripts/openai.sh`, `scripts/codex.sh`, `scripts/grok.sh`) returns
+verdict JSON that conforms to `seldon.schema.json`.
 
 ## Approach
 1. Treat this file as the plan-under-review.
