@@ -54,14 +54,14 @@ This plugin ships one skill: **Seldon**, with four pluggable judges (Anthropic, 
 
 #### Option 1: Install as a plugin (Recommended)
 
-Pick your host. Each one reads its own manifest from this repo, so the same `proyecto26/seldon` source works everywhere.
+Pick your host. Each one reads its own manifest from this repo, so the same `degrammer/seldon` source works everywhere.
 
 | Host | Install |
 |------|---------|
-| **Claude Code** | `/plugin marketplace add proyecto26/seldon` then `/plugin install seldon` |
-| **OpenAI Codex** | `codex plugin marketplace add proyecto26/seldon` then open `/plugins` in Codex and install **Seldon** |
-| **GitHub Copilot CLI** | `copilot plugin marketplace add proyecto26/seldon` then `copilot plugin install seldon@seldon-marketplace` |
-| **Cursor** | Settings → Plugins → install from Git URL `https://github.com/proyecto26/seldon` (Agent Plugins format is detected from the root `plugin.json`) |
+| **Claude Code** | `/plugin marketplace add degrammer/seldon` then `/plugin install seldon` |
+| **OpenAI Codex** | `codex plugin marketplace add degrammer/seldon` then open `/plugins` in Codex and install **Seldon** |
+| **GitHub Copilot CLI** | `copilot plugin marketplace add degrammer/seldon` then `copilot plugin install seldon@seldon-marketplace` |
+| **Cursor** | Settings → Plugins → install from Git URL `https://github.com/degrammer/seldon` (Agent Plugins format is detected from the root `plugin.json`) |
 
 After installing, the `seldon` skill triggers automatically on phrases like *"review my plan"*, *"judge this spec"*, *"second opinion on this RFC"* (in Claude Code it is also available as `/seldon`).
 
@@ -79,10 +79,10 @@ After installing, the `seldon` skill triggers automatically on phrases like *"re
 
 ```bash
 # Install all skills
-npx skills add proyecto26/seldon
+npx skills add degrammer/seldon
 
 # List available skills
-npx skills add proyecto26/seldon --list
+npx skills add degrammer/seldon --list
 ```
 
 This installs to your `.claude/skills/` directory.
@@ -90,14 +90,14 @@ This installs to your `.claude/skills/` directory.
 #### Option 3: Clone and Copy
 
 ```bash
-git clone https://github.com/proyecto26/seldon.git
+git clone https://github.com/degrammer/seldon.git
 cp -r seldon/skills/* .claude/skills/
 ```
 
 #### Option 4: Git Submodule
 
 ```bash
-git submodule add https://github.com/proyecto26/seldon.git .claude/seldon
+git submodule add https://github.com/degrammer/seldon.git .claude/seldon
 ```
 
 Reference the skill from `.claude/seldon/skills/seldon/`.
@@ -410,13 +410,7 @@ That's what `/seldon` does for your implementation plans.
 
 ## 🌟 Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=proyecto26/seldon&type=Date)](https://star-history.com/#proyecto26/seldon&Date)
-
-## 💜 Sponsors
-
-This project is free and open source. Sponsors help keep it maintained and growing.
-
-[**Become a Sponsor**](https://github.com/sponsors/proyecto26) | [Sponsorship Program](https://proyecto26.com/sponsors/)
+[![Star History Chart](https://api.star-history.com/svg?repos=degrammer/seldon&type=Date)](https://star-history.com/#degrammer/seldon&Date)
 
 ## 🤝 Contribution
 
@@ -425,20 +419,10 @@ email, or any other method with the owners of this repository before making a ch
 
 Contributions are what make the open-source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated** ❤️.
 
-You can learn more about how you can contribute to this project in the [contribution guide](https://github.com/proyecto26/.github/blob/master/CONTRIBUTING.md).
-
 ## 👍 Credits
 
-- Originally authored by [@degrammer](https://github.com/degrammer) — the Hari Seldon analogy and the core inline-review concept.
 - Inspired by the broader [LLM-as-a-Judge](https://arxiv.org/abs/2306.05685) research line.
-
-## Happy vibe reviewing 💯
-Made with ❤️ by [Proyecto 26](https://proyecto26.com) - Changing the world with small contributions.
-
-One hand can accomplish great things, but many can take you into space and beyond! 🌌
-
-Together we do more, together we are more ❤️ <img width="150px" src="https://avatars0.githubusercontent.com/u/28855608?s=200&v=4" align="right">
 
 ## License
 
-MIT — see [LICENSE](LICENSE)
+MIT

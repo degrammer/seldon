@@ -3,8 +3,7 @@
   "name": "seldon-marketplace",
   "description": "Independent plan/spec reviewer for AI coding agents — multi-judge LLM-as-a-Judge with structured verdicts and workspace verification.",
   "owner": {
-    "name": "Proyecto 26",
-    "email": "jd@proyecto26.com"
+    "name": "degrammer"
   },
   "plugins": [
     {

@@ -3,12 +3,11 @@
   "version": "1.2.2",
   "description": "Independent plan/spec reviewer for AI coding agents. Reads a plan, verifies claims against the workspace, and returns a structured verdict — approve, approve_with_changes, or request_major_revision — with confidence score and findings. Supports multiple LLM judges (Anthropic, OpenAI, Codex, Grok) for true model independence.",
   "author": {
-    "name": "Proyecto 26",
-    "email": "jd@proyecto26.com",
-    "url": "https://github.com/proyecto26"
+    "name": "degrammer",
+    "url": "https://github.com/degrammer"
   },
-  "homepage": "https://github.com/proyecto26/seldon",
-  "repository": "https://github.com/proyecto26/seldon",
+  "homepage": "https://github.com/degrammer/seldon",
+  "repository": "https://github.com/degrammer/seldon",
   "license": "MIT",
   "keywords": [
     "planning",
@@ -25,9 +24,9 @@
     "displayName": "Seldon",
     "shortDescription": "Independent plan/spec reviewer with structured verdicts",
     "longDescription": "Feed Seldon a plan, spec, or proposal. It reads the document, inspects your workspace for evidence, and returns a verdict (approve, approve_with_changes, request_major_revision) with a confidence score and severity-tagged findings.",
-    "developerName": "Proyecto 26",
+    "developerName": "degrammer",
     "category": "Productivity",
-    "websiteURL": "https://github.com/proyecto26/seldon",
+    "websiteURL": "https://github.com/degrammer/seldon",
     "defaultPrompt": [
       "Use Seldon to review docs/plan.md",
       "Use Seldon to judge this RFC with focus on safety"
