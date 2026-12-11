@@ -63,8 +63,9 @@ case "$RETRIES" in ''|*[!0-9]*) echo "SELDON_GROK_RETRIES must be a non-negative
 
 # --- Temporary files and cleanup ---
 # macOS mktemp ignores $TMPDIR (it uses the per-user /var/folders directory), which
-# sandboxes often block; honour $TMPDIR when it is set and usable.
-tmpfile() { mktemp "${TMPDIR:-/tmp}"/seldon.XXXXXXXX 2>/dev/null || mktemp; }
+# sandboxes often block; honour $TMPDIR when it is set and usable, else use the
+# system default (GNU mktemp honours $TMPDIR, so it is unset for the fallback).
+tmpfile() { mktemp "${TMPDIR:-/tmp}"/seldon.XXXXXXXX 2>/dev/null || env -u TMPDIR mktemp; }
 prompt_file="$(tmpfile)"; stderr_file="$(tmpfile)"; raw_file="$(tmpfile)"
 timeout_flag="$(tmpfile)"; probe_out="$(tmpfile)"; probe_err="$(tmpfile)"
 ACTIVE_GROUP=""; ACTIVE_WATCHER=""

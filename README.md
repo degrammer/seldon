@@ -365,6 +365,9 @@ bash scripts/check-manifests.sh
 # Offline tests for the Grok runner (fake grok binary; no network or credentials)
 bash scripts/test-grok-runner.sh
 
+# Offline tests for the Anthropic and OpenAI runners (fake curl; no network or API keys)
+bash scripts/test-api-runners.sh
+
 # Skill evals (claude plugin eval; runs Claude, about $2.50 for the suite with the baseline arm)
 claude plugin eval . --scaffold --allow-tools Bash
 

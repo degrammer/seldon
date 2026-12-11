@@ -154,7 +154,7 @@ External judge runners live next to this `SKILL.md`. Each accepts `--focus <mode
 - **`scripts/openai.sh`** — Calls the OpenAI Chat Completions API with `response_format=json_object`. Reads `OPENAI_API_KEY`. Default model `gpt-4o` (override with `JUDGE_MODEL`).
 - **`scripts/validate.sh`** — End-to-end harness: chooses a judge (auto / explicit), runs it, validates the JSON against `seldon.schema.json` using Python's `jsonschema`, and prints a one-line confidence summary. In auto mode every available judge is a candidate in order (codex → grok → anthropic → openai); a candidate succeeds only if it exits 0 and its output validates against the schema, otherwise the next one runs. It fails only when all candidates fail. Use it for smoke-testing a runner before relying on its output.
 
-All four judge runners share the same post-processing: detect API-level errors, strip markdown fences, and verify the body parses as JSON before emitting to stdout. They will exit non-zero on any of those failures.
+All four judge runners share the same post-processing: detect API-level errors, strip markdown fences, verify the body parses as JSON (rejecting `NaN`/`Infinity`), and validate it against `seldon.schema.json` before emitting to stdout. They exit non-zero on any of those failures. The API runners send the request body on stdin, so plans larger than the command-line limit still go through.
 
 Invoke each script via `bash <skill-dir>/scripts/<name>.sh ...` so file mode does not matter; no `chmod +x` step is required.
 

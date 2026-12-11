@@ -138,8 +138,9 @@ esac
 
 # --- Build prompt (shared) ---
 # macOS mktemp ignores $TMPDIR (it uses the per-user /var/folders directory), which
-# sandboxes often block; honour $TMPDIR when it is set and usable.
-tmpfile() { mktemp "${TMPDIR:-/tmp}"/seldon.XXXXXXXX 2>/dev/null || mktemp; }
+# sandboxes often block; honour $TMPDIR when it is set and usable, else use the
+# system default (GNU mktemp honours $TMPDIR, so it is unset for the fallback).
+tmpfile() { mktemp "${TMPDIR:-/tmp}"/seldon.XXXXXXXX 2>/dev/null || env -u TMPDIR mktemp; }
 prompt_file="$(tmpfile)"
 stderr_file="$(tmpfile)"
 last_msg_file="$(tmpfile)"
@@ -216,10 +217,16 @@ for s in (sys.stdout, sys.stderr):
 text = open(sys.argv[1], encoding="utf-8").read().strip()
 m = re.search(r"```(?:json)?\s*(\{.*\})\s*```", text, re.DOTALL)
 text = m.group(1) if m else text
+def reject_constant(name):
+    raise ValueError(f"non-finite number {name}")
+
 try:
-    data = json.loads(text)
-except json.JSONDecodeError as e:
+    data = json.loads(text, parse_constant=reject_constant)
+except (json.JSONDecodeError, ValueError) as e:
     print(f"Output is not valid JSON: {e}", file=sys.stderr)
+    sys.exit(1)
+if not isinstance(data, dict):
+    print("Output is not a JSON object", file=sys.stderr)
     sys.exit(1)
 
 schema = json.load(open(sys.argv[2], encoding="utf-8"))
@@ -266,7 +273,7 @@ if errors:
     for err in errors[:10]:
         print("  - " + err, file=sys.stderr)
     sys.exit(1)
-print(text)
+print(json.dumps(data, ensure_ascii=False, allow_nan=False))
 PY
 )" || exit 1
 

@@ -81,8 +81,9 @@ fi
 
 # Run the judge(s), capture stdout + stderr
 # macOS mktemp ignores $TMPDIR (it uses the per-user /var/folders directory), which
-# sandboxes often block; honour $TMPDIR when it is set and usable.
-tmpfile() { mktemp "${TMPDIR:-/tmp}"/seldon.XXXXXXXX 2>/dev/null || mktemp; }
+# sandboxes often block; honour $TMPDIR when it is set and usable, else use the
+# system default (GNU mktemp honours $TMPDIR, so it is unset for the fallback).
+tmpfile() { mktemp "${TMPDIR:-/tmp}"/seldon.XXXXXXXX 2>/dev/null || env -u TMPDIR mktemp; }
 out_file="$(tmpfile)"
 err_file="$(tmpfile)"
 trap 'rm -f "$out_file" "$err_file"' EXIT

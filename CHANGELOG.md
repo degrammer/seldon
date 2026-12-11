@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.2 — 2026-12-10
+
+### Fixed
+- `anthropic.sh` and `openai.sh` now validate the verdict against `seldon.schema.json` (with `jsonschema`, or the same dependency-free checker `codex.sh` and `grok.sh` use) and reject `NaN`/`Infinity` and non-object JSON. Before, any parseable JSON was printed as the verdict, for example `{"verdict": "maybe"}`.
+- `codex.sh` also rejects `NaN`/`Infinity` and non-object JSON, and prints the parsed verdict instead of the raw text.
+- The temp-file fallback for an unusable `$TMPDIR` now unsets it: GNU `mktemp` honours `$TMPDIR`, so on Linux the 1.2.1 fallback failed the same way. Found by the new Ubuntu CI job.
+- The API runners send the request body on stdin (prompts go through temp files under `$TMPDIR`). Before, the whole prompt was a `curl` argument, so a plan larger than the argument limit (1 MiB on macOS) failed. A network failure now reports "API request failed" instead of a JSON parse error.
+
+### Added
+- `scripts/test-api-runners.sh`: offline tests for both API runners with a fake `curl` (55 cases: request contents, focus and its default, model override, supporting files, API errors, network failure, fenced output, schema-invalid and non-finite verdicts, a 2 MB plan, `$TMPDIR` cleanup). 29 of them fail against the previous runners.
+- GitHub Actions CI (`.github/workflows/ci.yml`) on Ubuntu and macOS: syntax check, both offline suites without `jsonschema` (testing the dependency-free checker) and again with it, the strict manifest gate (Claude Code CLI and `jsonschema` installed, no skips), and the suites under macOS bash 3.2. No secrets; the paid `claude plugin eval` suite stays manual.
+
 ## 1.2.1 — 2026-12-10
 
 ### Fixed
