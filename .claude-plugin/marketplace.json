@@ -1,18 +1,20 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "seldon",
-  "description": "Independent plan/spec reviewer for AI coding agents. Verifies claims against the workspace and returns structured verdicts with findings.",
+  "name": "seldon-marketplace",
+  "description": "Independent plan/spec reviewer for AI coding agents — multi-judge LLM-as-a-Judge with structured verdicts and workspace verification.",
   "owner": {
     "name": "degrammer"
   },
   "plugins": [
     {
       "name": "seldon",
-      "description": "Independent plan/spec reviewer for AI coding agents. Verifies claims against the workspace and returns structured verdicts with findings.",
-      "version": "1.1.0",
+      "description": "Independent plan/spec reviewer for AI coding agents. Reads a plan, verifies claims against the workspace, and returns a structured verdict — approve, approve_with_changes, or request_major_revision — with confidence score and findings. Supports multiple LLM judges (Anthropic, OpenAI, Codex, Grok) for true model independence.",
+      "version": "1.2.2",
       "source": "./",
       "strict": false,
-      "skills": ["./skills/seldon"],
+      "skills": [
+        "./skills/seldon"
+      ],
       "category": "development"
     }
   ]
