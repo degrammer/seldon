@@ -6,3 +6,12 @@ dist/
 *.zip
 .DS_Store
 evals/results/
+
+# Local environments and secrets (never commit)
+.env
+.env.*
+!.env.example
+.venv/
+*.pem
+*.key
+.claude/settings.local.json
