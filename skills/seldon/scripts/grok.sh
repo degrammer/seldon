@@ -62,8 +62,11 @@ RETRIES="${SELDON_GROK_RETRIES:-1}"
 case "$RETRIES" in ''|*[!0-9]*) echo "SELDON_GROK_RETRIES must be a non-negative integer" >&2; exit 1 ;; esac
 
 # --- Temporary files and cleanup ---
-prompt_file="$(mktemp)"; stderr_file="$(mktemp)"; raw_file="$(mktemp)"
-timeout_flag="$(mktemp)"; probe_out="$(mktemp)"; probe_err="$(mktemp)"
+# macOS mktemp ignores $TMPDIR (it uses the per-user /var/folders directory), which
+# sandboxes often block; honour $TMPDIR when it is set and usable.
+tmpfile() { mktemp "${TMPDIR:-/tmp}"/seldon.XXXXXXXX 2>/dev/null || mktemp; }
+prompt_file="$(tmpfile)"; stderr_file="$(tmpfile)"; raw_file="$(tmpfile)"
+timeout_flag="$(tmpfile)"; probe_out="$(tmpfile)"; probe_err="$(tmpfile)"
 ACTIVE_GROUP=""; ACTIVE_WATCHER=""
 
 # Stop every process left in process group $1: SIGTERM, then SIGKILL after KILL_GRACE.

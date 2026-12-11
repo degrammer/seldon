@@ -137,9 +137,12 @@ case "$focus" in
 esac
 
 # --- Build prompt (shared) ---
-prompt_file="$(mktemp)"
-stderr_file="$(mktemp)"
-last_msg_file="$(mktemp)"
+# macOS mktemp ignores $TMPDIR (it uses the per-user /var/folders directory), which
+# sandboxes often block; honour $TMPDIR when it is set and usable.
+tmpfile() { mktemp "${TMPDIR:-/tmp}"/seldon.XXXXXXXX 2>/dev/null || mktemp; }
+prompt_file="$(tmpfile)"
+stderr_file="$(tmpfile)"
+last_msg_file="$(tmpfile)"
 trap 'rm -f "$prompt_file" "$stderr_file" "$last_msg_file"' EXIT
 
 cat > "$prompt_file" << EOF

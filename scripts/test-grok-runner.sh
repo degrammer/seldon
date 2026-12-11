@@ -195,6 +195,13 @@ expect_failure "cli (schema off): example fence followed by a refusal is rejecte
 run FAKE_MODE=example-then-other-fence SELDON_GROK_JSON_SCHEMA=0 -- "$plan"
 expect_failure "cli (schema off): example fence followed by a non-JSON fence is rejected" "No verdict JSON"
 
+# --- temporary files honour $TMPDIR (macOS mktemp ignores it) --------------------
+mkdir -p "$tmp/tmpdir"
+run TMPDIR="$tmp/tmpdir" FAKE_MODE=structured -- "$plan"; expect_verdict "TMPDIR: review succeeds with a custom TMPDIR"
+expect_args "TMPDIR: prompt file is created under \$TMPDIR" "--prompt-file $tmp/tmpdir/seldon\."
+[[ -z "$(ls -A "$tmp/tmpdir")" ]] && ok "TMPDIR: temporary files are removed afterwards" || bad "TMPDIR: temporary files are removed afterwards" "$(ls -A "$tmp/tmpdir")"
+run TMPDIR="$tmp/no-such-dir" FAKE_MODE=structured -- "$plan"; expect_verdict "TMPDIR: an unusable TMPDIR falls back to plain mktemp"
+
 # --- two-phase review (default) ------------------------------------------------
 run FAKE_MODE=structured -- "$plan"; expect_verdict "two-phase: verdict comes from the resumed session"
 phase1="$(grep '^--prompt-file' "$FAKE_LOG" | head -1)"

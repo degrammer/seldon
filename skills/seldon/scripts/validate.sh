@@ -80,8 +80,11 @@ if ! "$py" -c 'import jsonschema' 2>/dev/null; then
 fi
 
 # Run the judge(s), capture stdout + stderr
-out_file="$(mktemp)"
-err_file="$(mktemp)"
+# macOS mktemp ignores $TMPDIR (it uses the per-user /var/folders directory), which
+# sandboxes often block; honour $TMPDIR when it is set and usable.
+tmpfile() { mktemp "${TMPDIR:-/tmp}"/seldon.XXXXXXXX 2>/dev/null || mktemp; }
+out_file="$(tmpfile)"
+err_file="$(tmpfile)"
 trap 'rm -f "$out_file" "$err_file"' EXIT
 
 # Validate a runner's stdout against the schema and print the summary line.

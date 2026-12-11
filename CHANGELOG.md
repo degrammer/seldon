@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1 — 2026-12-10
+
+### Fixed
+- `codex.sh`, `grok.sh` and `validate.sh` create their temporary files under `$TMPDIR`. macOS `mktemp` ignores `$TMPDIR` and writes to the per-user `/var/folders` directory, which sandboxes (including `claude plugin eval`) block, so the runners failed before reaching the judge. If `$TMPDIR` is unusable they fall back to plain `mktemp`. Found by the `grok-judge-unavailable` eval; covered by four new offline tests (116 in total).
+
 ## 1.2.0 — 2026-12-10
 
 ### Added
